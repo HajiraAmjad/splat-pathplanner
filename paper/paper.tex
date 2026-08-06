@@ -1,0 +1,583 @@
+\documentclass[11pt,a4paper]{article}
+
+% ── Encoding & fonts ─────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ── Page geometry ─────────────────────────────────────────────────────────────
+\usepackage[
+  top=25mm, bottom=25mm,
+  left=22mm, right=22mm,
+  headheight=14pt
+]{geometry}
+
+% ── Math ──────────────────────────────────────────────────────────────────────
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% ── Graphics & colour ─────────────────────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage[dvipsnames,svgnames,table]{xcolor}
+
+% ── Tables ────────────────────────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+
+% ── Code listings ─────────────────────────────────────────────────────────────
+\usepackage{listings}
+\definecolor{codebg}{HTML}{F0F3FA}
+\definecolor{codeframe}{HTML}{C8D4E8}
+\definecolor{codecomment}{HTML}{5A6580}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{codeframe},
+  commentstyle=\color{codecomment}\itshape,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  captionpos=b,
+  aboveskip=10pt,
+  belowskip=4pt,
+}
+
+% ── Algorithm ─────────────────────────────────────────────────────────────────
+\usepackage[ruled,linesnumbered]{algorithm2e}
+\SetAlgoLined
+\SetKwInOut{Input}{Input}
+\SetKwInOut{Output}{Output}
+
+% ── TikZ – pipeline diagram ───────────────────────────────────────────────────
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+\tikzset{
+  pipenode/.style={
+    rectangle, rounded corners=2pt,
+    minimum width=42mm, minimum height=9mm,
+    draw=AccentBlue, fill=AccentLight,
+    font=\small\sffamily, text=AccentBlue,
+    align=center
+  },
+  pipearrow/.style={-{Stealth[length=5pt]}, thick, color=Gray},
+  sidelabel/.style={font=\footnotesize\itshape\sffamily, color=Gray},
+}
+
+% ── Hyperlinks ────────────────────────────────────────────────────────────────
+\usepackage[
+  colorlinks=true,
+  linkcolor=AccentBlue,
+  citecolor=AccentBlue,
+  urlcolor=AccentBlue,
+  pdftitle={AR-Supervised Path Correction for Ground Robots in Gaussian Splat Worlds},
+  pdfauthor={Hajira Amjad},
+  pdfkeywords={3D Gaussian Splatting, path planning, human-in-the-loop, artificial potential fields, augmented reality, ground robotics}
+]{hyperref}
+
+% ── Header / footer ───────────────────────────────────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\sffamily\color{Gray} Amjad (2025) — Preprint}
+\fancyhead[R]{\small\sffamily\color{Gray} AR Path Correction in Gaussian Splat Worlds}
+\fancyfoot[C]{\small\thepage}
+
+% ── Section formatting ────────────────────────────────────────────────────────
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\sffamily}{\thesection}{0.8em}{}[\vspace{-2pt}\rule{\linewidth}{0.4pt}]
+\titleformat{\subsection}{\normalsize\bfseries\sffamily\itshape}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{18pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+
+% ── Caption formatting ────────────────────────────────────────────────────────
+\usepackage{caption}
+\captionsetup{
+  font=small,
+  labelfont={bf,sf},
+  labelsep=period,
+  skip=6pt
+}
+
+% ── Enumitem ──────────────────────────────────────────────────────────────────
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.4em, topsep=4pt, itemsep=2pt}
+\setlist[enumerate]{leftmargin=1.4em, topsep=4pt, itemsep=2pt}
+
+% ── Abstract box ─────────────────────────────────────────────────────────────
+\usepackage{mdframed}
+\definecolor{AccentBlue}{HTML}{1849C6}
+\definecolor{AccentLight}{HTML}{E2EBFF}
+\definecolor{SafeGreen}{HTML}{0A8A4F}
+\definecolor{RiskRed}{HTML}{C42B2B}
+\definecolor{Gray}{HTML}{5A6580}
+
+\mdfdefinestyle{abstractbox}{
+  linecolor=AccentBlue,
+  linewidth=1pt,
+  leftline=true, rightline=false, topline=false, bottomline=false,
+  leftmargin=0pt, rightmargin=0pt,
+  innerleftmargin=12pt, innerrightmargin=10pt,
+  innertopmargin=8pt, innerbottommargin=8pt,
+  backgroundcolor=AccentLight,
+}
+
+% ── Utilities ─────────────────────────────────────────────────────────────────
+\usepackage{url}
+\urlstyle{tt}
+\usepackage{authblk}
+\usepackage{setspace}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ── Title ────────────────────────────────────────────────────────────────────
+\title{%
+  \vspace{-8mm}%
+  {\large\sffamily\color{AccentBlue} Technical Report · Preprint}\\[6pt]
+  \textbf{AR-Supervised Path Correction for Ground Robots\\in Gaussian Splat Worlds}%
+}
+
+\author[1]{Hajira Amjad}
+\affil[1]{Skoltech Center for Robotics \& AI, Moscow, Russia \quad
+  \texttt{\href{mailto:hajiraamjad100@gmail.com}{hajiraamjad100@gmail.com}}}
+
+\date{%
+  August 2025\\[4pt]
+  {\small
+    Code: \url{https://github.com/HajiraAmjad/splat-pathplanner}\\
+    arXiv: 2025.xxxxx [cs.RO]%
+  }
+}
+
+\maketitle
+\thispagestyle{plain}
+
+% ── Abstract ─────────────────────────────────────────────────────────────────
+\begin{mdframed}[style=abstractbox]
+  \noindent{\small\sffamily\bfseries\color{AccentBlue} ABSTRACT\quad}%
+  {\small
+  We present an interactive browser-based system for human-supervised ground robot path
+  planning inside photorealistic environments reconstructed with 3D Gaussian Splatting
+  (3DGS)~\cite{kerbl2023gaussian}. Our pipeline integrates an Artificial Potential Field
+  (APF) obstacle repulsion stage~\cite{khatib1986realtime}, CatmullRom spline
+  interpolation, and Chaikin corner-cutting smoothing~\cite{chaikin1974algorithm} to
+  produce collision-aware, smooth ground paths without requiring offline mesh extraction
+  or a ROS infrastructure. Human supervisors correct unsafe segments by dragging
+  interactive waypoint nodes; the spline replans immediately through each override. A
+  live telemetry dashboard reports path length, per-segment risk classification, and an
+  aggregate risk score. Obstacle footprints are verified against the photorealistic
+  reconstruction via a calibration mode that renders wireframe cylinders directly in the
+  Gaussian Splat scene. The system runs entirely in the browser, making it suitable for
+  operator training, rapid environment prototyping, and augmented-reality robot
+  supervision research.}
+\end{mdframed}
+
+\vspace{4pt}
+\noindent{\small\textbf{Keywords:} 3D Gaussian Splatting, path planning,
+human-in-the-loop, artificial potential fields, augmented reality, ground robotics}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Introduction}
+\label{sec:intro}
+
+Robot navigation in unstructured indoor environments conventionally relies on range
+sensors—LiDAR, time-of-flight cameras, or structured-light depth sensors—to construct
+occupancy maps at runtime. While robust, these pipelines carry significant hardware and
+computational overhead. An alternative is to reconstruct the scene \emph{offline} from
+RGB images and embed the robot's planning system inside the resulting world model.
+
+3D Gaussian Splatting \cite{kerbl2023gaussian} has emerged as a compelling scene
+representation: compact, photorealistic, and renderable at interactive frame rates in a
+standard WebGL browser context. Yet existing path planning systems rarely exploit this
+format directly, preferring to extract proxy meshes or voxel grids and thereby
+discarding the perceptual richness that makes 3DGS attractive in the first place.
+
+This work explores what happens when planning and human supervision are placed
+\emph{inside} the Gaussian Splat world directly. An operator sees the robot's planned
+path overlaid on the photorealistic reconstruction of the real environment and can
+reach in—via mouse drag—to correct any segment the automated planner flags as risky.
+The result is a lightweight augmented-reality supervision loop that requires only a
+browser tab.
+
+\paragraph{Contributions.} We make the following contributions:
+\begin{enumerate}
+  \item A complete, browser-deployable pipeline connecting 3DGS scene loading, APF
+        path planning, spline smoothing, and real-time human-in-the-loop correction.
+  \item A calibration interface for verifying obstacle footprint positions against the
+        photorealistic scene reconstruction.
+  \item A live risk telemetry dashboard tracking path quality metrics during human
+        correction, including per-segment classification and an aggregate risk score.
+  \item An open-source implementation built on Three.js~\cite{threejs} and the
+        GaussianSplats3D renderer~\cite{mkkellogg2024gaussiansplats3d}, requiring no
+        server, ROS, or native application.
+\end{enumerate}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Neural scene representations for robotics}
+NeRF-based representations \cite{mildenhall2020nerf} have been applied to robot
+navigation through implicit occupancy queries and gradient-based trajectory
+optimisation. 3DGS offers faster rendering and more explicit geometry through its
+ellipsoid primitives, making it amenable to real-time interactive applications.
+Concurrent work has explored extracting 3DGS geometry as collision primitives
+\cite{luiten2024dynamic}; our system instead treats obstacles as manually placed
+analytical primitives calibrated against the reconstruction, prioritising simplicity
+and browser deployability.
+
+\subsection{Artificial Potential Fields}
+APF methods \cite{khatib1986realtime,rimon1992exact} remain widely used in mobile
+robotics for their computational simplicity and reactive character. Known
+limitations—local minima, oscillation in narrow passages—are mitigated in our setting
+by the human correction loop, which provides a direct override mechanism when the
+APF-derived path fails. More complete planners such as RRT* \cite{gammell2014informed}
+or trajectory optimisation \cite{schulman2013finding} could be integrated as drop-in
+replacements for the APF stage.
+
+\subsection{Human-in-the-loop path correction}
+Interactive trajectory editing has been studied in the context of animation
+\cite{gleicher1997motion} and robot programming by demonstration
+\cite{argall2009survey}. Our draggable waypoint interface adapts these ideas to robot
+path supervision, coupling them with a live risk display so operators have quantitative
+feedback alongside perceptual judgment.
+
+\subsection{Browser-based robot supervision}
+Web-based robot interfaces (ROS Bridge, ROSboard, Foxglove) typically stream sensor
+data to a 2D dashboard. Our approach differs by embedding the supervision interface
+inside a 3D photorealistic world model, moving toward the spatial computing paradigm
+championed by AR/XR supervision research \cite{rosinol2023nerfslam}.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{System Architecture}
+\label{sec:arch}
+
+The full pipeline is shown in Figure~\ref{fig:pipeline}. All stages execute in a single
+browser process; no network round-trips occur after the initial scene file load.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=6mm and 20mm]
+
+  \node[pipenode] (load)   {3DGS Scene Load\\{\footnotesize\color{Gray}.spz $\to$ WebGL renderer}};
+  \node[pipenode, below=of load]  (apf)    {APF Path Generation\\{\footnotesize\color{Gray}repulsion + obstacle array}};
+  \node[pipenode, below=of apf]   (spline) {CatmullRom Spline\\{\footnotesize\color{Gray}120-point densification}};
+  \node[pipenode, below=of spline](smooth) {Chaikin Smoothing\\{\footnotesize\color{Gray}corner-cutting pass}};
+
+  \node[pipenode, below left=8mm and -14mm of smooth,
+        minimum width=38mm]       (risk)   {Risk Colouring\\{\footnotesize\color{Gray}\textcolor{SafeGreen}{green} / \textcolor{RiskRed}{red}}};
+  \node[pipenode, below right=8mm and -14mm of smooth,
+        minimum width=38mm]       (telem)  {Telemetry UI\\{\footnotesize\color{Gray}length · risk\,\% · counts}};
+
+  \node[pipenode, below=22mm of smooth,
+        xshift=0mm, minimum width=42mm](ugv) {UGV Traversal\\{\footnotesize\color{Gray}animated robot follows path}};
+
+  \draw[pipearrow] (load)   -- (apf);
+  \draw[pipearrow] (apf)    -- (spline);
+  \draw[pipearrow] (spline) -- (smooth);
+  \draw[pipearrow] (smooth) -- (risk);
+  \draw[pipearrow] (smooth) -- (telem);
+  \draw[pipearrow] (risk)   -- (ugv);
+  \draw[pipearrow] (telem)  -- (ugv);
+
+  % Human override feedback arrow
+  \draw[pipearrow, dashed, color=RiskRed]
+    (apf.east) ++(5mm,0) node[sidelabel,right] {Human drag override}
+    to[out=0,in=0] ++(0, 0);
+  \draw[-{Stealth[length=5pt]}, dashed, thick, color=RiskRed]
+    ([xshift=5mm]apf.east) -- ([xshift=5mm]spline.east)
+    node[midway, right, sidelabel] {};
+  \node[sidelabel, right=6mm of apf] {\color{RiskRed}$\leftarrow$ human drag};
+
+\end{tikzpicture}
+\caption{End-to-end pipeline. Human correction re-enters at the APF stage (dashed red
+arrow), updating a control point and triggering a full spline replan.}
+\label{fig:pipeline}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Path Planning Method}
+\label{sec:method}
+
+\subsection{Obstacle representation}
+Each obstacle is modelled as an analytical sphere defined by a world-space centre
+$\mathbf{c}_i \in \mathbb{R}^3$ and radius $r_i \in \mathbb{R}^+$. The current scene
+uses three obstacles—a parked vehicle and two structural pillars—whose parameters
+were calibrated visually against the Gaussian Splat reconstruction using the built-in
+calibration mode (Section~\ref{sec:calib}).
+
+\begin{table}[h]
+\centering
+\caption{Obstacle parameters. Coordinates in the Gaussian Splat world frame; $y$ is
+the vertical axis. All values in metres.}
+\label{tab:obstacles}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Label} & \textbf{Centre} $(x,\,y,\,z)$ & \textbf{Radius} $r$ \\
+\midrule
+White car    & $(-0.45,\;0.03,\;-1.15)$ & 0.95 \\
+Pillar (right) & $(0.80,\;0.03,\;-0.30)$ & 0.50 \\
+Pillar (left)  & $(-0.90,\;0.03,\;0.40)$ & 0.45 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Artificial Potential Field repulsion}
+\label{ssec:apf}
+
+A set of $N=31$ control points is placed along the straight line from start
+$\mathbf{s}$ to goal $\mathbf{g}$ at equal parameter intervals $t \in \{0,
+\tfrac{1}{30}, \ldots, 1\}$. Each control point $\mathbf{p}$ is displaced by the
+repulsive forces of all obstacles whose radius it falls inside:
+
+\begin{equation}
+  \label{eq:apf}
+  \mathbf{p} \leftarrow \mathbf{p} +
+  \sum_{i:\,\|\mathbf{p}-\mathbf{c}_i\| < r_i}
+  \alpha \bigl(r_i - \|\mathbf{p}-\mathbf{c}_i\|\bigr)
+  \;\hat{\mathbf{u}}_i
+\end{equation}
+
+where $\hat{\mathbf{u}}_i = (\mathbf{p} - \mathbf{c}_i) /
+\|\mathbf{p}-\mathbf{c}_i\|$ is the unit repulsion direction and $\alpha = 1.4$ is an
+empirical gain chosen to guarantee clearance while keeping deflection small enough
+that the subsequent spline remains smooth. Manual overrides (Section~\ref{sec:hil})
+replace individual control points before this stage runs.
+
+Algorithm~\ref{alg:apf} gives the pseudocode.
+
+\begin{algorithm}[h]
+\caption{APF Control-Point Generation}
+\label{alg:apf}
+\Input{Start $\mathbf{s}$, goal $\mathbf{g}$, obstacles $\{(\mathbf{c}_i, r_i)\}$,
+       manual overrides $M$, gain $\alpha=1.4$, steps $N=30$}
+\Output{Control points $P = [\mathbf{p}_0, \ldots, \mathbf{p}_N]$}
+\For{$k \leftarrow 0$ \KwTo $N$}{
+  $t \leftarrow k / N$\;
+  \eIf{$k \in M$}{
+    $\mathbf{p}_k \leftarrow M[k]$ \tcp*{human override}
+  }{
+    $\mathbf{p}_k \leftarrow (1-t)\,\mathbf{s} + t\,\mathbf{g}$\;
+    \For{each obstacle $(\mathbf{c}_i, r_i)$}{
+      $d \leftarrow \|\mathbf{p}_k - \mathbf{c}_i\|$\;
+      \If{$d < r_i$}{
+        $\hat{\mathbf{u}} \leftarrow (\mathbf{p}_k - \mathbf{c}_i)/d$\;
+        $\mathbf{p}_k \leftarrow \mathbf{p}_k + \alpha(r_i - d)\,\hat{\mathbf{u}}$\;
+      }
+    }
+  }
+  Append $\mathbf{p}_k$ to $P$\;
+}
+\end{algorithm}
+
+\subsection{Spline interpolation}
+\label{ssec:spline}
+
+The 31 APF-adjusted control points are fed into a Catmull–Rom spline with tension
+$\tau = 0.5$. The Catmull–Rom formulation interpolates every control point (unlike
+B-splines, which approximate them), ensuring the path passes exactly through any
+manually overridden waypoint. The curve is sampled at 120 uniformly-spaced points,
+increasing path resolution for accurate traversal and risk assessment.
+
+\subsection{Chaikin smoothing}
+\label{ssec:chaikin}
+
+One pass of Chaikin's corner-cutting algorithm \cite{chaikin1974algorithm} is applied
+to the 120-point spline output to remove residual kinks near obstacle push zones.
+Each interior edge $(\mathbf{a}, \mathbf{b})$ is replaced by two new points:
+
+\begin{equation}
+  \mathbf{q} = \tfrac{3}{4}\,\mathbf{a} + \tfrac{1}{4}\,\mathbf{b},
+  \qquad
+  \mathbf{r} = \tfrac{1}{4}\,\mathbf{a} + \tfrac{3}{4}\,\mathbf{b}.
+\end{equation}
+
+The start and end points are preserved exactly, doubling the point count while
+producing curves whose curvature is bounded and smooth. All resulting points are
+clamped to the ground plane $y = 0.03\,\text{m}$ before rendering.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Human-in-the-Loop Correction}
+\label{sec:hil}
+
+After path generation, the system places draggable waypoint nodes at every 5th
+control point index, mapped through the spline parameter to positions on the smoothed
+path. These appear as orange spheres in the 3D scene.
+
+When an operator drags a node, a floor-plane ray-caster resolves the new world-space
+position on each \texttt{mousemove} event. The override is stored in a map keyed by
+control point index. \texttt{rebuildPath()} is invoked immediately: the overridden
+point replaces the APF output at that index, and the entire spline is reconstructed
+through the new configuration.
+
+\paragraph{Latency.} The per-frame computation includes APF evaluation (31 points
+$\times$ 3 obstacles), spline sampling (120 points), Chaikin pass, tube mesh
+construction, and DOM telemetry update. On a mid-range laptop (Intel UHD 620, Chrome
+126), total rebuild latency is consistently below 2\,ms, well within the
+16\,ms frame budget.
+
+\paragraph{Interaction design.} The orbit camera controls of the underlying
+Gaussian Splat viewer are suppressed during drag via \texttt{stopPropagation()},
+preventing camera movement from conflicting with waypoint repositioning.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Risk Assessment \& Telemetry}
+\label{sec:risk}
+
+Each of the $W-1$ path segments between consecutive waypoints is classified
+independently. A segment starting at point $\mathbf{w}_k$ is marked
+\textbf{\textcolor{RiskRed}{unsafe}} if it falls within $1.3 \times r_i$ of any
+obstacle centre; otherwise it is \textbf{\textcolor{SafeGreen}{safe}}:
+
+\begin{equation}
+  \text{unsafe}(\mathbf{w}_k) =
+  \exists\, i : \|\mathbf{w}_k - \mathbf{c}_i\| < 1.3\,r_i.
+\end{equation}
+
+The 1.3$\times$ safety margin provides a conservative clearance buffer beyond the
+hard obstacle boundary. The dashboard reports four live metrics recalculated on every
+rebuild:
+
+\begin{table}[h]
+\centering
+\caption{Live telemetry metrics. Risk score text turns red above 20\,\%.}
+\label{tab:metrics}
+\begin{tabular}{lp{80mm}}
+\toprule
+\textbf{Metric} & \textbf{Definition} \\
+\midrule
+Path length & $\sum_{k=0}^{W-2} \|\mathbf{w}_{k+1} - \mathbf{w}_k\|$, in metres \\
+Safe segments   & Count of segments with no obstacle proximity \\
+Unsafe segments & Count of segments within $1.3\times$ obstacle radius \\
+Risk score      & $N_{\text{unsafe}} / (N_{\text{safe}} + N_{\text{unsafe}}) \times 100\,\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Path segments are rendered as coloured tubes: \textcolor{SafeGreen}{green} for safe
+and \textcolor{RiskRed}{red} for unsafe, providing a spatial risk map that the
+operator reads at a glance without consulting the numeric dashboard.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Obstacle Calibration Mode}
+\label{sec:calib}
+
+Obstacle positions are estimated initially from Gaussian Splat world coordinates and
+require tuning to match real-world geometry. The calibration mode (toggled with
+\texttt{C}) renders each obstacle as:
+\begin{itemize}
+  \item a coloured sphere at the obstacle centre $\mathbf{c}_i$;
+  \item a flat wireframe cylinder of radius $r_i$ at ground level, visualising the
+        exclusion footprint.
+\end{itemize}
+
+A right-side panel displays each obstacle's label, exact centre coordinates, and
+radius. The operator compares these against the photorealistic background and edits
+the obstacle array in \texttt{src/main.js} until the wireframe footprints align with
+the real objects in the Gaussian Splat scene. This manual calibration loop typically
+converges in two to three iterations.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Implementation}
+\label{sec:impl}
+
+\begin{table}[h]
+\centering
+\caption{Technology stack. No server or native runtime is required.}
+\label{tab:stack}
+\begin{tabular}{lll}
+\toprule
+\textbf{Component} & \textbf{Technology} & \textbf{Version} \\
+\midrule
+3D rendering \& scene graph & Three.js \cite{threejs} & 0.184 \\
+Gaussian Splat renderer & GaussianSplats3D \cite{mkkellogg2024gaussiansplats3d} & 0.4.7 \\
+Module bundler & Vite & 8.1 \\
+Path planning & This work & --- \\
+Runtime & Browser (WebGL 2) & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The entire application is a single ES module (\texttt{src/main.js}, $\approx$340
+lines). The scene file is a \texttt{.spz} Gaussian Splat compressed with the format
+introduced by Niantic Labs, served as a static asset. The UGV model is procedurally
+constructed from Three.js geometric primitives; no external 3D assets are required
+beyond the scene file.
+
+Keyboard shortcuts (\texttt{R} reset, \texttt{C} calibration, \texttt{H} help
+overlay) are handled through a \texttt{keydown} listener on \texttt{window}. The help
+overlay lists all mouse and keyboard controls in a semi-transparent centred panel.
+
+\paragraph{Reproducing the demo.}
+\begin{lstlisting}[language=bash, caption={Build and run instructions.}]
+git clone https://github.com/HajiraAmjad/splat-pathplanner.git
+cd splat-pathplanner
+npm install
+npm run dev          # opens http://localhost:5173
+\end{lstlisting}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Discussion \& Limitations}
+\label{sec:discussion}
+
+\paragraph{Obstacle representation.}
+Analytical sphere obstacles are easy to calibrate and computationally free, but cannot
+represent non-convex geometry accurately. The calibration mode makes the approximation
+visible to the operator. Future work could extract collision geometry directly from the
+Gaussian Splat ellipsoid primitives.
+
+\paragraph{APF local minima.}
+Standard APF planners can become trapped in local minima between closely spaced
+obstacles. The human correction loop provides an explicit escape mechanism, but relies
+on operator awareness. Integrating a global planner (e.g., RRT*
+\cite{gammell2014informed}) as a fallback would reduce reliance on human intervention
+for topologically complex environments.
+
+\paragraph{No real hardware loop.}
+The system currently simulates robot traversal; no messages are sent to physical
+hardware. Closing this loop via a ROS Bridge WebSocket would require adding a waypoint
+serialisation stage and handling network latency in the drag-correction feedback path.
+
+\paragraph{Static scene assumption.}
+3DGS reconstructions are static snapshots. Dynamic obstacles—pedestrians, other
+vehicles—are not represented. Real-time 3DGS streaming or a hybrid sensor layer would
+be required for deployment in dynamic environments.
+
+\paragraph{Ground-plane constraint.}
+All paths are constrained to the ground plane $y = \text{const}$. Extending the
+system to 3D paths (e.g., for aerial vehicles or multi-level environments) would
+require a volumetric obstacle representation and a 3D interaction interface.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have described and implemented a browser-deployable human-in-the-loop path
+planning system that operates directly inside a 3D Gaussian Splat world. By combining
+APF obstacle avoidance, CatmullRom spline interpolation, Chaikin smoothing, and a
+drag-to-correct interface, the system demonstrates that a meaningful robot supervision
+loop can be assembled from widely available web technologies without requiring ROS, a
+depth sensor, or native applications. The calibration and risk telemetry features
+ground the system in practical usability, enabling operators to verify scene geometry
+and monitor path safety quantitatively.
+
+Future work will focus on: (i) closing the hardware loop via ROS Bridge; (ii)
+extracting 3DGS ellipsoid primitives as collision geometry to eliminate manual
+calibration; (iii) extending the planner to 3D paths for aerial vehicles; and
+(iv) WebXR integration for true on-device AR overlay.
+
+We release the full source code and scene file as an open-source project to support
+further research at the intersection of neural scene representations and interactive
+robot supervision.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\bibliographystyle{ieeetr}
+\bibliography{paper}
+
+\end{document}
